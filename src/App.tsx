@@ -3,19 +3,18 @@ import { v4 as uuidv4 } from "uuid"
 import TaskView  from "./components/TaskView"
 import TaskInput from "./components/TaskInput"
 
-export type taskItem = {
+export type TaskItem = {
   id: string,
   task: string,
   isComplete: boolean,
 }
+export type TaskFilter = "All" | "Completed" | "Active"
 
-type operation = "add"|"delete"
-type view = "All"|"Completed"|"Active"
+const filters: TaskFilter[] = ["All", "Active", "Completed"]
 
 export default function App(){
-  const [tasks, setTasks] =  useState<taskItem[]>([])
-  const [view, setView] = useState<string>("Active")
-  const [count, setCount] = useState<number>(0)
+  const [tasks, setTasks] =  useState<TaskItem[]>([])
+  const [view, setView] = useState<TaskFilter>("Active")
   const [input, setInput] = useState<string>("")
 
   function handleInputChange(value: string): void{
@@ -23,18 +22,11 @@ export default function App(){
   }
 
   function handleTaskAddition(task:string) : void{
-    event?.preventDefault()
-    const newItem = {id: uuidv4() ,task: task, isComplete: false}
+    const trimmedTask = task.trim()
+    const newItem = {id: uuidv4() ,task: trimmedTask, isComplete: false}
     setTasks([...tasks, newItem])
     setInput("")
-  
-    handleTaskCount("add")
   }
-
-  function handleTaskCount(operation: operation){
-    operation === "add"? setCount(c => c + 1): 
-    count <= 0? setCount(0):setCount(c => c - 1) 
-  }  
   
   function handleTaskCompletion(id: string ,isComplete:boolean){
     setTasks(currentTasks => currentTasks.map(
@@ -46,34 +38,44 @@ export default function App(){
     setTasks(currentTasks => currentTasks.filter(
       task => task.id != id
     ))
-    
-    handleTaskCount("delete")
   }
 
-  const completedCount = tasks.filter(task => 
-    task.isComplete).length
-  
-  function handleView(view: view){
-    setView(view)
-  }
+  const count = tasks.length
+  const completedCount = tasks.filter(task => task.isComplete).length
+
+  const visibleTasks = tasks.filter(task => 
+    view === "All" || 
+    (view === "Completed" ? task.isComplete : !task.isComplete),
+  )
 
   return(
     <div>
       <h1>My Tasks</h1>
-      <p>{completedCount} of {count} tasks completed</p>
+      <p>{completedCount} of {count} {visibleTasks.length === 1 ? "task" : "tasks"} completed</p>
 
-      <TaskInput onAddTask={handleTaskAddition} input={input} onInputChange={handleInputChange}></TaskInput>
+      <TaskInput 
+        onAddTask={handleTaskAddition} 
+        input={input} 
+        onInputChange={handleInputChange}
+      />
 
       <div>
         <div>
-          <button onClick={()=>handleView("All")}>All</button>
-          <button onClick={()=>handleView("Active")}>Active</button>
-          <button onClick={()=>handleView("Completed")}>Completed</button>
+          {filters.map(filter => (
+            <button
+              key={filter}
+              type="button"
+              aria-pressed = {view === filter}
+              onClick={()=> setView(filter)}
+            >
+              {filter}
+            </button>
+          ))}
         </div>
 
-        <TaskView tasks={tasks} view={view} onTaskComplete={handleTaskCompletion} onTaskDelete={handleTaskDeletion}/>
+        <TaskView tasks={visibleTasks} view={view} onTaskComplete={handleTaskCompletion} onTaskDelete={handleTaskDeletion}/>
 
-        <p>{count - completedCount} tasks remaining</p>
+        <p>{count - completedCount} {visibleTasks.length === 1 ? "task" : "tasks"} remaining</p>
       </div>
     </div>
   )

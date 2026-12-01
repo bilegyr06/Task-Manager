@@ -1,15 +1,15 @@
-import type { taskItem } from "../App";
+import type { TaskItem } from "../App";
 
 
 export default function List({item, onTaskComplete, onTaskDelete}: 
     {
-        item: taskItem,
+        item: TaskItem,
         onTaskComplete: (a: string, b: boolean)=>void,
         onTaskDelete: (a: string) => void
     }
 ){
     return(
-        <li key={item.id}>
+        <li>
             <input 
             type="checkbox" 
             name={`task-${item.id}`} 
