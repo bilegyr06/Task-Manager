@@ -1,7 +1,9 @@
 import { useState } from "react"
 import { v4 as uuidv4 } from "uuid"
+import TaskView  from "./components/TaskView"
+import TaskInput from "./components/TaskInput"
 
-type taskItem = {
+export type taskItem = {
   id: string,
   task: string,
   isComplete: boolean,
@@ -21,6 +23,7 @@ export default function App(){
     event?.preventDefault()
     const newItem = {id: uuidv4() ,task: task, isComplete: false}
     setTasks([...tasks, newItem])
+    setInput("")
   
     handleTaskCount()
   }
@@ -43,61 +46,12 @@ export default function App(){
     setView(view)
   }
 
-  const taskItems = view === "Active"?
-    tasks.filter(task => task.isComplete === false)
-    .map(item =>(
-    <li key={item.id}>
-      <input 
-      type="checkbox" 
-      name={`task-${item.id}`} 
-      value={item.task} 
-      checked = {item.isComplete} 
-      onChange={e => handleTaskCompletion(item.id, e.target.checked)}
-      />
-      <label htmlFor={`task-${item.id}`}>{item.task}</label>
-    </li>
-  )) : view == "Completed"?
-  tasks.filter(task => task.isComplete === true)
-    .map(item =>(
-    <li key={item.id}>
-      <input 
-      type="checkbox" 
-      name={`task-${item.id}`} 
-      value={item.task} 
-      checked = {item.isComplete} 
-      onChange={e => handleTaskCompletion(item.id, e.target.checked)}
-      />
-      <label htmlFor={`task-${item.id}`}>{item.task}</label>
-    </li>
-  )) : view === "All"?
-  tasks.map(item =>(
-    <li key={item.id}>
-      <input 
-      type="checkbox" 
-      name={`task-${item.id}`} 
-      value={item.task} 
-      checked = {item.isComplete} 
-      onChange={e => handleTaskCompletion(item.id, e.target.checked)}
-      />
-      <label htmlFor={`task-${item.id}`}>{item.task}</label>
-    </li>
-  )) : <li>Oops, seems like you clicked the wrong thing</li>
-
   return(
     <div>
       <h1>My Tasks</h1>
       <p>{completedCount} of {count} tasks completed</p>
 
-      <form onSubmit={()=> handleAddTask(input)}>
-        <input 
-        name="task-input"
-        type="text" 
-        placeholder="Enter a new task" 
-        value={input} 
-        onChange={e=>handleInputChange(e.target.value)}
-        />
-        <button type="submit" disabled={!input.trim()}>Add Task</button>        
-      </form>
+      <TaskInput onAddTask={handleAddTask} input={input} onInputChange={handleInputChange}></TaskInput>
 
       <div>
         <div>
@@ -106,15 +60,10 @@ export default function App(){
           <button onClick={()=>handleView("Completed")}>Completed</button>
         </div>
 
-        <div>
-          <ul>
-            {taskItems}
-          </ul>
-        </div>
+        <TaskView tasks={tasks} view={view} onTaskComplete={handleTaskCompletion}/>
 
         <p>{count - completedCount} tasks remaining</p>
       </div>
-
     </div>
   )
 };
