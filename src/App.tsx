@@ -9,6 +9,9 @@ export type taskItem = {
   isComplete: boolean,
 }
 
+type operation = "add"|"delete"
+type view = "All"|"Completed"|"Active"
+
 export default function App(){
   const [tasks, setTasks] =  useState<taskItem[]>([])
   const [view, setView] = useState<string>("Active")
@@ -19,17 +22,18 @@ export default function App(){
     setInput(value)
   }
 
-  function handleAddTask(task:string) : void{
+  function handleTaskAddition(task:string) : void{
     event?.preventDefault()
     const newItem = {id: uuidv4() ,task: task, isComplete: false}
     setTasks([...tasks, newItem])
     setInput("")
   
-    handleTaskCount()
+    handleTaskCount("add")
   }
 
-  function handleTaskCount(){
-    setCount(c => c + 1)
+  function handleTaskCount(operation: operation){
+    operation === "add"? setCount(c => c + 1): 
+    count <= 0? setCount(0):setCount(c => c - 1) 
   }  
   
   function handleTaskCompletion(id: string ,isComplete:boolean){
@@ -38,11 +42,18 @@ export default function App(){
     ))
   }
 
+  function handleTaskDeletion(id: string){
+    setTasks(currentTasks => currentTasks.filter(
+      task => task.id != id
+    ))
+    
+    handleTaskCount("delete")
+  }
+
   const completedCount = tasks.filter(task => 
     task.isComplete).length
   
-  function handleView(view: string){
-    view = view.trim()
+  function handleView(view: view){
     setView(view)
   }
 
@@ -51,7 +62,7 @@ export default function App(){
       <h1>My Tasks</h1>
       <p>{completedCount} of {count} tasks completed</p>
 
-      <TaskInput onAddTask={handleAddTask} input={input} onInputChange={handleInputChange}></TaskInput>
+      <TaskInput onAddTask={handleTaskAddition} input={input} onInputChange={handleInputChange}></TaskInput>
 
       <div>
         <div>
@@ -60,7 +71,7 @@ export default function App(){
           <button onClick={()=>handleView("Completed")}>Completed</button>
         </div>
 
-        <TaskView tasks={tasks} view={view} onTaskComplete={handleTaskCompletion}/>
+        <TaskView tasks={tasks} view={view} onTaskComplete={handleTaskCompletion} onTaskDelete={handleTaskDeletion}/>
 
         <p>{count - completedCount} tasks remaining</p>
       </div>
