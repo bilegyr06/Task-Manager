@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react"
 import { v4 as uuidv4 } from "uuid"
 import TaskView  from "./components/TaskView"
 import TaskInput from "./components/TaskInput"
@@ -9,11 +9,25 @@ export type TaskItem = {
   isComplete: boolean,
 }
 export type TaskFilter = "All" | "Completed" | "Active"
-
 const filters: TaskFilter[] = ["All", "Active", "Completed"]
 
+function useStorage(
+  initialValue: TaskItem[]
+): [TaskItem[], Dispatch<SetStateAction<TaskItem[]>>]{
+  const [tasks, setTasks] = useState<TaskItem[]>(()=>{
+    const savedTasks = localStorage.getItem("tasks")
+    return savedTasks === null? initialValue : JSON.parse(savedTasks)
+  })
+  
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+  }, [tasks])
+
+  return [tasks, setTasks]
+}
+
 export default function App(){
-  const [tasks, setTasks] =  useState<TaskItem[]>([])
+  const [tasks, setTasks] =  useStorage([])
   const [view, setView] = useState<TaskFilter>("Active")
   const [input, setInput] = useState<string>("")
 
